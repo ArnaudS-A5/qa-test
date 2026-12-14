@@ -2,6 +2,7 @@ package org.automation.websync.assertion;
 
 import java.util.ServiceLoader;
 import org.junit.jupiter.api.extension.AfterTestExecutionCallback;
+import org.junit.jupiter.api.extension.BeforeTestExecutionCallback;
 import org.junit.jupiter.api.extension.Extension;
 import com.example.qa.sync.SyncTimeout;
 import com.example.qa.sync.WebSync;
@@ -161,6 +162,8 @@ class AssertionSoftTest {
                     "T82 : echec n°" + (i + 1) + " attendu sur " + expected.get(i) + ", recu=" + failures[i].getMessage());
         }
         assertDoesNotThrow(() -> endVote.afterTestExecution(null), "T82 : le collecteur doit etre purge apres le vote");
+        // Le vote manuel clôt la collecte. Ouvrir un nouveau cycle pour les étapes.
+        ((BeforeTestExecutionCallback) endVote).beforeTestExecution(null);
 
         System.out.println("[T82] RESULTAT bloc : exception attendue=AssertionError agregee (vote de fin, soft=true)"
                 + " | levee=OUI | type reel=" + aggregate.getClass().getName() + " | " + failures.length + " echecs dans"
