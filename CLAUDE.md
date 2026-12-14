@@ -150,7 +150,7 @@ docs/                                # prompt de validation, suivi d'exécution,
 
 ### Les trois phases (cf. `docs/qa-test-prompt.md`)
 
-1. **PHASE 1 — fixtures locales** (`file://`, aucun serveur) : contrôle exact des délais/états pour valider
+1. **PHASE 1 — fixtures locales** (`file://` par défaut, HTTP via `-Dqa.fixtures.baseUrl` ou `python3 ci/pipeline.py build`) : contrôle exact des délais/états pour valider
    les **bornes** des mécanismes d'attente. Chaque fixture lit ses paramètres (`?delay=N`, `?ms=N`…).
 2. **PHASE 2 — sites réels** : navigation réaliste + surface d'interaction sur widgets réels (référence
    `the-internet.herokuapp.com`). **Réutiliser** les PageObjects existants (non-régression S5).

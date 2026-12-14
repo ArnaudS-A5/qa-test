@@ -4,6 +4,31 @@
 > Source : `docs/qa-test-prompt.md`, chapitre 3 (PHASE 1). Objectif : **aucun trou dans la raquette** —
 > chaque test du document figure ici avec son statut. Un test non exécuté ou en échec est **notifié**.
 
+## 2026-12-14 — Chromium 156 sous Linux, JDK 21, Maven 3.9.9
+
+Fixtures HTTP sur l’interface locale, le navigateur de cet environnement bloque les URL
+`file:///`. Les exécutions ci-dessous se recoupent, leurs effectifs ne s’additionnent pas.
+
+- [x] 70 tests WebSync hors `AssertionSoftTest` sur la première itération du socle, sans échec ni saut.
+  T7 vérifie aussi l’absence de `OUT_OF_BOUNDS` sur un élément caché. Deux clics successifs
+  avec `withNetworkWait()` attendent chacun un fetch simulé sans répéter la mutation.
+- [x] Sept contrôles supplémentaires sur les attentes implicites, le plafond de navigation,
+  l’intervalle de sondage et la priorité des propriétés. Les trois contrôles d’attente implicite
+  ont aussi été rejoués sans surcharge.
+- [x] T17 échoue en fin de test avec deux assertions agrégées. T82 vérifie l’ordre des
+  treize échecs hors étape. Après réouverture de la collecte, le rapport Serenity contient
+  treize sous-étapes en échec et trois vérifications réussies. Treize dumps HTML produits.
+- [x] T18, T19, T20 et T23 sur le formulaire local. Le clic volontairement impossible
+  déclenche le dump. Le vérificateur contrôle le témoin dans les trois artefacts et le journal live.
+  Le couple LOGIN et CHECKBOXES sur site distant reste hors de ce contrôle.
+- [x] Dernière [boucle CI locale](../ci/README.md) sur le socle `03bbb62` avec le profil
+  japicmp ajouté ensuite (inactif sans référence). 111 tests unitaires, six tests consommateurs
+  dont ArchUnit, données et coffre simulé, deux échecs volontaires contrôlés, un vérificateur vert.
+  JaCoCo mesure 795 lignes couvertes sur 1 204 (66,0 %) pour les tests du socle et les six
+  contrôles consommateurs instrumentés. La campagne WebSync étendue est indépendante de cette mesure.
+- [ ] Rejouer sur Firefox et Grid, qualifier Jenkins et les Quality Gates SonarQube sur le réseau
+  interne. Les pages du site distant, le coffre réel, ALM et les appareils mobiles ne sont pas validés ici.
+
 ## ⏱️ Mise à jour 2026-10-20 (suite) — étapes des tests venus de `phase1/`, noms internes en anglais, `PASS` / `NON PASS`
 
 > Cette section **prime** sur tout ce qui suit. La section suivante (même jour) reste valable pour la

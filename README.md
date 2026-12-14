@@ -96,41 +96,25 @@ mvn test -Dtest='ProfileMediumConfiguredTest#L4_medium_high' -Dqa.sync.timeout.m
 
 ### 5. Intégration continue (Jenkins)
 
-En CI, la durée importe peu : les deux navigateurs passent l'un après l'autre, chacun dans son étape, et ses
-résultats sont publiés **avant** que l'étape suivante ne fasse son `clean`. Exemple de `Jenkinsfile` (noms
-d'outils à adapter à la configuration Jenkins ; plugins JUnit et HTML Publisher requis) :
+Le [Jenkinsfile](Jenkinsfile) et le [guide CI](ci/README.md) décrivent la validation des deux
+dépôts, la couverture JaCoCo et les contrôles SonarQube. Pour rejouer la partie Maven et
+Chrome en local, placer les deux dépôts côte à côte puis lancer depuis `qa-test` :
 
-```groovy
-pipeline {
-    agent any
-    tools {
-        jdk 'jdk-17'          // Java 17 obligatoire
-        maven 'maven-3.9'
-    }
-    stages {
-        stage('Campagne Chrome')  { steps { script { campagne('chrome') } } }
-        stage('Campagne Firefox') { steps { script { campagne('firefox') } } }
-    }
-}
-
-def campagne(String navigateur) {
-    try {
-        // -B : logs sans couleurs ; headless : agent sans écran ; suffixe : Chrome et Firefox distincts dans JUnit.
-        sh "mvn -B clean verify -Dwebdriver.driver=${navigateur} -Dheadless.mode=true -Dsurefire.reportNameSuffix=${navigateur}"
-    } finally {
-        junit testResults: 'target/surefire-reports/*.xml'                 // tests KO → build UNSTABLE
-        archiveArtifacts artifacts: 'target/qa-results/**', allowEmptyArchive: true
-        publishHTML(target: [reportName: "Serenity ${navigateur}", reportDir: 'target/site/serenity',
-                             reportFiles: 'index.html', keepAll: true, alwaysLinkToLastBuild: true, allowMissing: true])
-    }
-}
+```bash
+python3 ci/pipeline.py build
 ```
 
-- `maven.test.failure.ignore=true` (pom) : un test KO ne casse pas `mvn`, la campagne Firefox tourne quand même ;
-  c'est l'étape `junit` qui passe le build en **UNSTABLE**. Une vraie erreur de build le met en **FAILURE**.
-- Le socle vient d'Artifactory (cf. « Pré-requis »), et non du `~/.m2` local.
-- ⚠️ Pipeline non encore exécuté sur un agent : à valider (mode headless, fenêtre 800x600, charge de l'agent
-  pour les tests chronométrés).
+La commande lance un serveur HTTP temporaire limité aux fixtures. Hors script,
+`Fixtures.url` garde le mode `file:///` par défaut. Si le navigateur interdit les fichiers
+locaux, lancer dans un terminal dédié :
+
+```bash
+python3 -m http.server 8765 --bind 127.0.0.1 --directory src/test/resources/fixtures
+```
+
+Puis ajouter `-Dqa.fixtures.baseUrl=http://127.0.0.1:8765` à la commande Maven du second
+terminal. Pour le Grid, fournir une adresse visible depuis les nœuds. Les scénarios
+sur le site de démonstration dépendent toujours de sa disponibilité.
 
 ### 6. Soft-assert : T17 et T82, lancés à la main
 
@@ -210,19 +194,20 @@ mvn test -Dtest='RawDomProducerTest' "$DIS"
 # 2) Valide : DOM réel <html>, masquage password, un DOM par test (no-leak ThreadLocal). Doit être VERT.
 mvn test -Dtest='RawDomVerifierTest' "$DIS"
 
-# 3) Artefacts : échec volontaire HORS @Step → ERROR.log + FAIL.log (pas de {step}.html).
-#    -Dqa.sync.timeout.long=3s : simple accélération (l'élément est absent, inutile d'attendre 60 s).
-mvn test -Dtest='ArtifactProducerTest' -Dqa.sync.timeout.long=3s "$DIS"
-# 4) ArtifactVerifier : ROUGE ATTENDU (échec du producteur hors @Step → pas de {step}.html).
-mvn test -Dtest='ArtifactVerifierTest' "$DIS"
+# 3) Échec volontaire dans une étape Serenity sur form.html. Conserver le journal live.
+mkdir -p target
+mvn test -Dtest=ArtifactProducerTest -Dqa.sync.timeout.long=3s "$DIS" >target/artifact-producer.log 2>&1
+# 4) Sans clean entre les deux commandes. Doit être VERT.
+mvn test -Dtest=ArtifactVerifierTest -Dmaven.test.failure.ignore=false "$DIS"
 
 # 5) T17 : soft-assert agrégé (soft=true) → échec EN FIN, produit son artefact KO__ (ou par §6, avec T82).
 mvn test -Dtest='AssertionSoftTest#T17_should_aggregated' -Dqa.assertions.soft=true "$DIS"
 ```
 
-> **Résultats attendus** : 2) **vert** (4/4) ; 1), 3), 5) **rouges volontaires** (producteurs) ; 4)
-> **rouge documenté** (`{step}.html` hors `@Step`). Les 5 dossiers `KO__` produits sont la preuve
-> visible de la capture d'échec du socle.
+> **Résultats attendus** — 2 et 4 verts, 1, 3 et 5 rouges volontaires. Le producteur 3 recopie
+> le mot de passe fictif dans l’attribut HTML avant le clic en échec. Le vérificateur 4 recherche
+> sa valeur littérale dans le DOM, ERROR.log, FAIL.log et la sortie Maven du producteur.
+> Ce contrôle ne couvre ni les captures d’écran, ni les valeurs encodées, ni les rapports externes.
 
 ### La clé `environment` (ce que teste T24)
 

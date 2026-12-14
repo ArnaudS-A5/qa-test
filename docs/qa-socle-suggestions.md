@@ -18,7 +18,7 @@ Les constats citent les noms de tests de leur date ; les tests ont été renomm�
 | 1 | dump HTML rendable (DOM brut, option A) | ✅ appliqué | `RawDomVerifierTest` (T19) |
 | 2 | nom du fichier = step feuille en échec | ✅ appliqué | `RawDomVerifierTest` (T19) |
 | 3 | translittération des accents (`sanitize`) | ✅ appliqué | noms des dossiers `KO__` et des `{step}.html` |
-| 4 | `[OUT_OF_BOUNDS]` à tort sur `display:none` | ⬜ **ouvert** | T7 (vert : ne vérifie que `[HIDDEN]`) |
+| 4 | `[OUT_OF_BOUNDS]` à tort sur `display:none` | ✅ corrigé le 2026-12-14 | T7 vérifie HIDDEN et exclut OUT_OF_BOUNDS sous Chromium |
 | 5 | `count` / `getTexts` soumis à l'implicit wait | ✅ corrigé (`8736508`) | T43, Chrome et Firefox |
 | 6 | `setWindowFocus(By)` sans résolution du locator | ✅ corrigé (`1dda2d7`, option 1) | T76, Chrome et Firefox |
 | 7 | échec soft non signalé à Serenity | ✅ corrigé (`81f66d5`, `da57c34`) | T82, Chrome et Firefox (cf. §7, « Suite ») |
@@ -172,6 +172,8 @@ fichier HTML.
 ---
 
 ## 4. `[OUT_OF_BOUNDS]` remonté à tort pour un élément `display:none`
+
+**Résolu le 2026-12-14.** Le diagnostic ignore la géométrie des éléments invisibles. T7 vérifie les deux codes. Constat initial ci-dessous.
 
 ### Constat
 `DiagnosticCodeTest#T7_hidden` (élément présent mais `display:none`) obtient, au timeout :
