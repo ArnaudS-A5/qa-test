@@ -2,12 +2,7 @@
 <!--
   Configuration de log des tests qa-test.
 
-  POURQUOI ce fichier : qa-socle fournit logback-classic mais n'embarque (pas encore)
-  de config par défaut (LogbackConfigurator est une coquille, D16-bis). Sans ce fichier,
-  logback-classic tombe donc sur sa config INTÉGRÉE par défaut : root=DEBUG, avec un
-  motif incluant le nom de logger complet (chemin de package) et sans couleur, d'où le
-  flot de DEBUG internes (StepInterceptor, etc., qui impriment au passage le gabarit
-  brut `{0}`/`{1}` des @Step).
+  Ce fichier local est prioritaire sur le défaut WARN du socle (D16-bis).
 
   Ce fichier reprend la main : console propre + colorée, niveaux relevés, le détail
   des steps (avec valeurs substituées et masquage Secret) étant rendu par la sortie

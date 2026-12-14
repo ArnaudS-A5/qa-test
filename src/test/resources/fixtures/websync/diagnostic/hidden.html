@@ -22,7 +22,7 @@
   <div class="qa-desc">
     <p class="qa-sub">Le bouton <code>#target</code> existe dans le DOM mais porte <code>display:none</code> : <b>present = true</b>, <b>visible = false</b>.</p>
     <p class="qa-wait">Ce qu'on attend : une interaction (clic) sur un élément <b>jamais visible</b> — pas d'attente temporelle, l'état est figé au chargement.</p>
-    <p class="qa-expect">T7 : le diagnostic au timeout doit contenir le code <code>[HIDDEN]</code> (observé aussi en multi-codes <code>[HIDDEN] [OUT_OF_BOUNDS]</code> sous Firefox).</p>
+    <p class="qa-expect">T7 : le diagnostic au timeout doit contenir le code <code>[HIDDEN]</code> sans le code <code>[OUT_OF_BOUNDS]</code>.</p>
   </div>
   <button id="target" type="button" style="display:none;">target</button>
 </body>

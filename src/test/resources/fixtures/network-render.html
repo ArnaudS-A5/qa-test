@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Rendu asynchrone</title>
+<section><button id="save">Enregistrer</button><output id="result">initial</output></section>
+<script>
+let clicks = 0;
+// Simule une promesse fetch lente sans serveur ni accès réseau.
+window.fetch = () => new Promise(resolve => setTimeout(resolve, 750));
+document.querySelector('#save').onclick = async () => {
+    clicks++;
+    await fetch('/save');
+    document.querySelector('#result').textContent = 'ok ' + clicks;
+};
+</script>

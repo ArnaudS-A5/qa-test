@@ -2,7 +2,9 @@ package org.automation.failure;
 
 import com.example.qa.secret.Secret;
 import com.example.qa.sync.SyncTimeout;
-import com.example.qa.sync.WebSync;
+import net.serenitybdd.annotations.Steps;
+import org.automation.steps.websync.ActionSteps;
+import org.openqa.selenium.JavascriptExecutor;
 import net.serenitybdd.junit5.SerenityJUnit5Extension;
 import org.automation.support.Fixtures;
 import org.junit.jupiter.api.Disabled;
@@ -29,18 +31,31 @@ import static net.serenitybdd.core.Serenity.getDriver;
         + "-Djunit.jupiter.conditions.deactivate='*DisabledCondition'.")
 class ArtifactProducerTest {
 
+    @Steps
+    ActionSteps actions;
+
     @Test
     @DisplayName("T18 - NON PASS - Echec volontaire apres saisie password - produit artefacts KO du socle")
     void T18_fail_after_password() {
         getDriver().get(Fixtures.url("form.html", null));
-        WebSync web = new WebSync(SyncTimeout.LONG);
+        actions.withProfile(SyncTimeout.LONG);
 
         // Saisie d'un password (via Secret) : sa value doit etre blanchie dans le dump HTML (T20).
-        web.type(By.id("password"), Secret.of("SuperSecretPassword!"));
-        web.type(By.id("text"), "valeur-visible");
+        actions.type(By.id("password"), Secret.of("SuperSecretPassword!"));
+        actions.type(By.id("text"), "valeur-visible");
+
+        // sendKeys ne met à jour que la propriété. Forcer aussi la présence du témoin dans
+        // le HTML sérialisé avant capture, sinon le test pourrait passer sans aucun masquage.
+        Object copied = ((JavascriptExecutor) getDriver()).executeScript("""
+                const field = document.getElementById('password');
+                field.setAttribute('value', field.value);
+                return field.getAttribute('value');
+                """);
+        org.junit.jupiter.api.Assertions.assertTrue("SuperSecretPassword!".equals(copied),
+                "T20 : témoin absent du DOM avant capture");
 
         // Echec volontaire : element absent => SyncException => test KO => TestFailureManager.
-        web.click(By.id("bouton-inexistant"));
+        actions.click(By.id("bouton-inexistant"));
     }
 }
 

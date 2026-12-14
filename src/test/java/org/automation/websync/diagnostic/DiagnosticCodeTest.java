@@ -20,6 +20,7 @@ import java.time.Duration;
 import static net.serenitybdd.core.Serenity.getDriver;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -75,6 +76,8 @@ class DiagnosticCodeTest {
         WebSync web = openAndSync("websync/diagnostic/hidden.html");
         SyncException ex = assertThrows(SyncException.class, () -> web.click(TARGET));
         assertTrue(ex.getMessage().contains("[HIDDEN]"), "T7 : code [HIDDEN] attendu, message=" + ex.getMessage());
+        assertFalse(ex.getMessage().contains("[OUT_OF_BOUNDS]"),
+                "T7 : un élément masqué ne doit pas être diagnostiqué hors écran, message=" + ex.getMessage());
         System.out.println("[T7] RESULTAT : exception attendue=SyncException porteuse de [HIDDEN] | levee=OUI"
                 + " | type reel=" + ex.getClass().getName() + " | message=\"" + ex.getMessage()
                 + "\" => cas non passant confirme");

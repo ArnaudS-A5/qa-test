@@ -93,16 +93,28 @@ class ArtifactVerifierTest {
         assertTrue(dom.contains("id=\"password\"") || dom.contains("id='password'"),
                 "T19 : le dump doit contenir le DOM de form.html (input password)");
 
-        // T20 : password blanchi — la valeur claire ne doit JAMAIS apparaitre.
-        assertFalse(dom.contains(CLEAR_PASSWORD),
-                "T20 : la valeur claire du password ne doit PAS apparaitre dans le dump HTML !");
+        // T20 : inspecter chaque artefact texte du KO, y compris les journaux.
+        try (Stream<Path> files = Files.walk(folder)) {
+            for (Path artifact : files.filter(Files::isRegularFile).toList()) {
+                assertMasked(artifact);
+            }
+        }
+        Path live = Path.of("target", "artifact-producer.log");
+        assertTrue(Files.readString(live).contains("ArtifactProducerTest"),
+                "T20 : journal live du producteur requis");
+        assertMasked(live);
 
         // T23 : la seule existence de ces artefacts (dossier + logs + dump DOM brut) prouve que
         // TestFailureManager ET RawDomCaptureListener sont actifs par presence du jar.
         String failContent = Files.readString(failLog);
         assertFalse(failContent.isBlank(), "T23/FAIL.log : contenu attendu");
+        assertTrue(failContent.contains("bouton-inexistant"), "T20 : échec attendu sur le clic final");
         System.out.println("[T23] RESULTAT : services actifs (artefacts + dump DOM brut) confirmes"
                 + " | aucune exception => cas passant confirme");
     }
-}
 
+    private static void assertMasked(Path file) throws IOException {
+        assertFalse(Files.readString(file).contains(CLEAR_PASSWORD),
+                "T20 : témoin en clair dans " + file.getFileName());
+    }
+}

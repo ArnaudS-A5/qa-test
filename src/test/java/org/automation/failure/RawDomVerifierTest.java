@@ -39,6 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 @Disabled("Spike capture DOM brut : à lancer après RawDomProducerTest, via "
         + "-Djunit.jupiter.conditions.deactivate='*DisabledCondition'. Cf. javadoc / README.")
+@org.junit.jupiter.api.TestInstance(org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS)
 class RawDomVerifierTest {
 
     private static final Path RESULTS = Path.of("target/qa-results");
@@ -50,10 +51,10 @@ class RawDomVerifierTest {
     private static final String LOGIN_MARKER = "id=\"login\"";
     private static final String CHECKBOXES_MARKER = "id=\"checkboxes\"";
 
-    private static List<Path> koFolders;
+    private List<Path> koFolders;
 
     @BeforeAll
-    static void loadArtifacts() throws IOException {
+    void loadArtifacts() throws IOException {
         koFolders = listKoFolders();
     }
 
@@ -105,11 +106,11 @@ class RawDomVerifierTest {
     // ---------------------------------------------------------------------------------------------
 
     /** Les deux dossiers attendus ; échoue si l'un manque (pas de skip). */
-    private static List<Path> expectedFolders() {
+    private List<Path> expectedFolders() {
         return List.of(requireFolder("LOGIN"), requireFolder("CHECKBOXES"));
     }
 
-    private static Path requireFolder(String token) {
+    private Path requireFolder(String token) {
         Path folder = koFolders.stream()
                 .filter(p -> p.getFileName().toString().toUpperCase().contains(token))
                 .findFirst().orElse(null);

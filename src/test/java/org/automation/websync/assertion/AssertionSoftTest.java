@@ -1,6 +1,8 @@
 package org.automation.websync.assertion;
 
-import com.example.qa.sync.SoftAssertionExtension;
+import java.util.ServiceLoader;
+import org.junit.jupiter.api.extension.AfterTestExecutionCallback;
+import org.junit.jupiter.api.extension.Extension;
 import com.example.qa.sync.SyncTimeout;
 import com.example.qa.sync.WebSync;
 import net.serenitybdd.annotations.Steps;
@@ -103,7 +105,7 @@ class AssertionSoftTest {
     // ---- T82 : 16 should* (13 KO, 3 OK) en bloc puis en etapes ----
     @Test
     @DisplayName("T82 - NON PASS - soft : 16 should* (13 KO, 3 OK) en bloc puis en etapes, bloc = 13 echecs dans l'ordre, rouge a dessein")
-    void T82_should_block_then_steps() {
+    void T82_should_block_then_steps() throws Exception {
         String soft = EnvironmentSpecificConfiguration.from(SystemEnvironmentVariables.createEnvironmentVariables())
                 .getOptionalProperty(SOFT_KEY).orElse("absent");
         assertEquals("true", soft, "T82 : prealable, " + SOFT_KEY + " doit valoir true : lancer par l'execution"
@@ -135,7 +137,12 @@ class AssertionSoftTest {
 
         // Vote de fin declenche par le test (le contexte n'est pas utilise) : un seul agregat, 13 echecs, dans l'ordre.
         // Capture explicite, pas d'assertThrows : sous Serenity, il effacerait en fin de test les etapes rouges (Javadoc).
-        SoftAssertionExtension endVote = new SoftAssertionExtension();
+        AfterTestExecutionCallback endVote = ServiceLoader.load(Extension.class).stream()
+                .filter(provider -> provider.type().getPackageName().equals("com.example.qa.sync"))
+                .map(ServiceLoader.Provider::get)
+                .filter(AfterTestExecutionCallback.class::isInstance)
+                .map(AfterTestExecutionCallback.class::cast)
+                .findFirst().orElseThrow(() -> new AssertionError("Extension soft-assert absente"));
         AssertionError aggregate = null;
         try {
             endVote.afterTestExecution(null);
