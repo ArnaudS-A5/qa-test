@@ -5,6 +5,7 @@ import com.example.validation.pages.FormPage;
 import net.serenitybdd.annotations.Step;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class FormSteps {
     FormPage page;
@@ -29,7 +30,8 @@ public class FormSteps {
     }
 
     @Step("Tenter l’envoi sans bouton de validation")
-    public void submitWithoutButton() {
+    public void submitWithoutButton(Secret password) {
+        assertTrue(page.prepareMaskingWitness(password), "T20 : témoin absent du DOM avant capture");
         page.accept();
         page.clickMissingButton();
     }

@@ -1,14 +1,11 @@
 package com.example.validation.steps;
 
-import com.example.qa.sync.SyncTimeout;
-import net.serenitybdd.annotations.Step;
 import com.example.validation.pages.DelayedButtonPage;
+import net.serenitybdd.annotations.Step;
 
-/**
- * Steps de validation du profil {@link SyncTimeout} : orchestrent {@link DelayedButtonPage}.
- * Les steps sont écrits comme du code <b>normal</b> (attendu passant) ; c'est le TEST qui décide,
- * selon le profil, si l'appel doit aboutir ou lever une {@code SyncException} (attente trop courte).
- */
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** Scénarios d'apparition du bouton différé. */
 public class DelayedButtonSteps {
 
     DelayedButtonPage page;
@@ -19,12 +16,20 @@ public class DelayedButtonSteps {
         page.scheduleDelayedButton(seconds);
     }
 
-    @Step("Attendre #delayed avec le profil {0}")
-    public void waitForDelayedButton(SyncTimeout profile) {
-        page.waitForDelayedButton(profile);
+    // Même sans @Step, Serenity intercepte les méthodes redéfinissables et peut absorber
+    // l'exception attendue. La méthode finale la laisse remonter jusqu'à assertThrows.
+    public final void waitForEarlyAppearance() {
+        page.waitForEarlyAppearance();
     }
 
-    public boolean isDelayedVisible() {
-        return page.isDelayedButtonVisible();
+    @Step("Vérifier que le bouton différé apparaît")
+    public void checkDelayedButtonAppears() {
+        long start = System.nanoTime();
+        page.waitForDelayedButton();
+        long elapsedMillis = (System.nanoTime() - start) / 1_000_000;
+
+        assertTrue(page.isDelayedButtonVisible(), "Le bouton différé doit être visible");
+        System.out.println("[S3] RESULTAT : #delayed trouve en " + elapsedMillis + " ms"
+                + " | aucune exception => cas passant confirme");
     }
 }

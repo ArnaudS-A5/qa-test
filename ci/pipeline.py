@@ -17,7 +17,7 @@ COVERAGE = TEMPLATE / "qa-socle/target"
 REPORT = COVERAGE / "site/jacoco/jacoco.xml"
 JACOCO = "org.jacoco:jacoco-maven-plugin:0.8.13:"
 SMOKE = ["NetworkRenderTest", "DiagnosticCodeTest#T7_hidden", "SecretManagerTest",
-         "DataFilesIntegrationTest", "QaArchitectureTest", "FormReportTest"]
+         "DataFilesIntegrationTest", "QaArchitectureTest", "ConsumerArchitectureTest", "FormReportTest"]
 
 
 def maven(project, *args, log=None, expected_failure=False):
@@ -56,8 +56,6 @@ def check_serenity(test, expected, *, html=False):
             if (f"toggleDiv('stepSection{index}')" not in page or title not in page
                     or any(name not in page for name, _ in children)):
                 raise SystemExit("Étape non dépliable ou incomplète dans le rapport HTML")
-        # Figer le rapport vert avant la production des échecs volontaires.
-        shutil.make_archive(str(TESTS / "target/serenity-smoke"), "zip", directory)
 
 
 CREDENTIALS = ("Renseigner les identifiants", [("Saisir — By.id: text", "SUCCESS"),
@@ -128,6 +126,13 @@ def build():
                     ACCEPT, ("Cliquer — By.id: submit", "SUCCESS")]),
                 ("Vérifier la confirmation de l’envoi", [("Lire le texte — By.id: submitted", "SUCCESS")]),
             ], html=True)
+            save = [("Cliquer — By.id: save", "SUCCESS"), ("Lire le texte — By.id: result", "SUCCESS")]
+            check_serenity("websync.action.NetworkRenderTest", [
+                ("Enregistrer une première fois et vérifier la confirmation", save),
+                ("Enregistrer à nouveau et vérifier la confirmation", save),
+            ], html=True)
+            # Figer le rapport vert avant la production des échecs volontaires.
+            shutil.make_archive(str(TESTS / "target/serenity-smoke"), "zip", TESTS / "target/site/serenity")
             check_failure_contract(browser)
         finally:
             server.shutdown()

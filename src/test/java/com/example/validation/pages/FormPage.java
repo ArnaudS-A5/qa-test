@@ -44,6 +44,19 @@ public class FormPage extends QaPageObject {
         return web.getText(CONFIRMATION);
     }
 
+    /**
+     * La saisie ne modifie que la propriété. Pour T20, recopier sa valeur dans l'attribut
+     * sérialisé et vérifier le témoin avant la capture, sans exposer le secret à l'assertion.
+     */
+    public boolean prepareMaskingWitness(Secret expected) {
+        Object copied = evaluateJavascript("""
+                const field = document.getElementById('password');
+                field.setAttribute('value', field.value);
+                return field.getAttribute('value');
+                """);
+        return copied instanceof String value && expected.sha256Prefix().equals(Secret.of(value).sha256Prefix());
+    }
+
     /** Cible absente à dessein dans le producteur T18. */
     public void clickMissingButton() {
         web(SyncTimeout.LONG).click(MISSING);

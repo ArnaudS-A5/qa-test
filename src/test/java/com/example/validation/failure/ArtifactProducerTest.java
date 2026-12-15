@@ -3,14 +3,11 @@ package com.example.validation.failure;
 import com.example.qa.secret.Secret;
 import com.example.validation.steps.FormSteps;
 import net.serenitybdd.annotations.Steps;
-import org.openqa.selenium.JavascriptExecutor;
 import net.serenitybdd.junit5.SerenityJUnit5Extension;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-
-import static net.serenitybdd.core.Serenity.getDriver;
 
 /**
  * PHASE 1 — PRODUCTEUR d'artefacts KO (support de T18, T19, T20, T23).
@@ -38,18 +35,8 @@ class ArtifactProducerTest {
         Secret password = Secret.of("SuperSecretPassword!");
         form.enterCredentials(user, password);
 
-        // sendKeys ne met à jour que la propriété. Forcer aussi la présence du témoin dans
-        // le HTML sérialisé avant capture, sinon le test pourrait passer sans aucun masquage.
-        Object copied = ((JavascriptExecutor) getDriver()).executeScript("""
-                const field = document.getElementById('password');
-                field.setAttribute('value', field.value);
-                return field.getAttribute('value');
-                """);
-        org.junit.jupiter.api.Assertions.assertTrue("SuperSecretPassword!".equals(copied),
-                "T20 : témoin absent du DOM avant capture");
-
         // Echec volontaire : element absent => SyncException => test KO => TestFailureManager.
-        form.submitWithoutButton();
+        form.submitWithoutButton(password);
     }
 }
 

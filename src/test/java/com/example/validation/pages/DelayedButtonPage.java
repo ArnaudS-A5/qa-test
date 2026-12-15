@@ -30,12 +30,14 @@ public class DelayedButtonPage extends QaPageObject {
                 seconds);
     }
 
-    /**
-     * Attend {@code #delayed} avec le profil demandé, via {@code web(profil)} du socle.
-     * Lève {@code SyncException} si le budget du profil est dépassé.
-     */
-    public void waitForDelayedButton(SyncTimeout profile) {
-        web(profile).waitUntilVisible(DELAYED);
+    /** Recherche anticipée, limitée à 5 s par défaut. */
+    public void waitForEarlyAppearance() {
+        web(SyncTimeout.SHORT).waitUntilVisible(DELAYED);
+    }
+
+    /** Laisse au bouton le délai normal d'apparition (15 s par défaut). */
+    public void waitForDelayedButton() {
+        web.waitUntilVisible(DELAYED);
     }
 
     public boolean isDelayedButtonVisible() {

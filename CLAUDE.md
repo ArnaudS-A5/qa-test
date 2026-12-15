@@ -11,7 +11,7 @@ C'est aussi un **harnais de non-régression** pérenne : on **ne supprime aucun 
 
 Prendre `reporting/FormReportTest`, `steps/FormSteps` et `pages/FormPage` comme exemple.
 Garder les variables locales dans la classe de test. Chaque méthode `@Step` de la classe de
-Steps orchestre une partie du parcours. Les pages utilisent la façade qui publie automatiquement
+Steps orchestre une partie du parcours. Seules les pages métier choisissent le profil et utilisent `web` hérité de `QaPageObject`. La façade publie automatiquement
 ses actions en sous-étapes. Les classes de `steps/websync` servent aux contrôles techniques du socle.
 Conserver le package consommateur `com.example.validation` hors de la racine du socle `com.example.qa`.
 La CI vérifie aussi le rapport après agrégation. Le mélange de JUnit pur et de Serenity 4.2.22

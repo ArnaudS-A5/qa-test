@@ -5,6 +5,27 @@ Projet de tests **Selenium Java / Serenity BDD (sans Cucumber) / JUnit 5 / Maven
 [`ArnaudS-A5/qa-template`](https://github.com/ArnaudS-A5/qa-template)) : c'est lui qui fournit
 les dépendances (Selenium, Serenity, JUnit 5, POI, log) **et** les comportements maison.
 
+## Où placer une attente
+
+Le test prépare les valeurs et appelle des étapes métier. Les Steps ordonnent les opérations
+et contrôlent le résultat. Les pages héritent de `QaPageObject` et gardent leurs sélecteurs
+et leurs vues de synchronisation privées.
+
+| Couche | Exemple de double sauvegarde |
+|---|---|
+| [NetworkRenderTest](src/test/java/com/example/validation/websync/action/NetworkRenderTest.java) | Conserve les deux confirmations attendues dans des variables locales. |
+| [NetworkRenderSteps](src/test/java/com/example/validation/steps/NetworkRenderSteps.java) | Demande la sauvegarde et vérifie la confirmation. |
+| [NetworkRenderPage](src/test/java/com/example/validation/pages/NetworkRenderPage.java) | Réutilise la vue privée `web.withNetworkWait().within(SECTION)` pour les deux opérations. |
+
+Le scénario S3 vérifie les délais de la page avec une apparition à dix secondes.
+`DelayedButtonPage` sélectionne `web(SyncTimeout.SHORT)` pour la vérification anticipée et
+`web` pour le délai standard. T77 contrôle que le premier choix laisse le second intact.
+
+Les tests techniques de `config`, `websync` et `steps/websync` exercent aussi la façade directement
+pour observer les délais, les exceptions et les interactions isolées. Les parcours métier
+suivent le modèle ci-dessus. La CI le vérifie avec `ConsumerArchitectureTest` et le contrôle
+`QaArchitectureTest` du socle.
+
 ## Lire un parcours dans le rapport Serenity
 
 Le modèle [FormReportTest](src/test/java/com/example/validation/reporting/FormReportTest.java)
@@ -336,11 +357,13 @@ src/test/java/com/example/validation/
 ├── support/                      # outillage partagé, sans test : Fixtures (file://), Timeouts (clés/défauts +
 │                                 #   garde), ProfileBounds (cible à timeout ± marge), Transitions (scénarios)
 ├── pages/                        # PageObjects — étendent QaPageObject du socle (champ WebSync `web` hérité)
+│   ├── NetworkRenderPage.java    #   sauvegardes successives sur une vue bornée
 │   ├── FormPage.java             #   formulaire local
 │   ├── LoginPage.java            #   login réel ; type(By, Secret), click, waitUntilVisible
 │   ├── CheckboxesPage.java       #   2e page (spike DOM), marqueur #checkboxes
 │   └── DelayedButtonPage.java    #   injecte #delayed après un délai ; web(SyncTimeout) par profil
 └── steps/                        # Steps @Step (orchestration ; écrites « attendu passant »)
+    ├── NetworkRenderSteps.java   #   sauvegarder et vérifier chaque confirmation
     ├── FormSteps.java            #   saisie, envoi et vérification
     ├── LoginSteps.java           #   le Secret transite jusqu'à WebSync.type (aucun clair)
     ├── CheckboxesSteps.java
@@ -369,7 +392,7 @@ src/test/resources/fixtures/      # HTML locaux (file://), rangés comme les tes
 > chacune (`take.screenshots = AFTER_EACH_STEP`), pour contrôler à l'œil ce que vérifie le test. Restent hors
 > étape : l'appel dont on **attend l'échec** (une étape avalerait l'exception), tout appel **chronométré**
 > (l'étape et sa capture fausseraient la mesure), donc `config/`, `websync/wait/`, `websync/diagnostic/` et
-> `failure/` en entier. En **mode soft**, un `should*` en échec ne lève rien : dans une étape, il la rend
+> certains appels de contrôle des erreurs. T18 passe par les Steps et la page du formulaire. En **mode soft**, un `should*` en échec ne lève rien : dans une étape, il la rend
 > **rouge** (sous-étape portant le message) sans arrêter le test ; T82 le joue hors étape **et** en étapes.
 > Piège Serenity : dans un test qui finit rouge, un `assertThrows(AssertionError.class, …)` fait **repeindre en
 > vert**, en fin de test, toutes les étapes en échec par `AssertionError` ; T82 capture donc son agrégat par

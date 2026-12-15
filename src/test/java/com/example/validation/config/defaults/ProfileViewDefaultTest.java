@@ -3,7 +3,6 @@ package com.example.validation.config.defaults;
 import com.example.qa.page.QaPageObject;
 import com.example.qa.sync.SyncException;
 import com.example.qa.sync.SyncTimeout;
-import com.example.qa.sync.WebSync;
 import net.serenitybdd.junit5.SerenityJUnit5Extension;
 import com.example.validation.support.Fixtures;
 import com.example.validation.support.Timeouts;
@@ -14,9 +13,7 @@ import org.openqa.selenium.By;
 
 import java.time.Duration;
 
-import static net.serenitybdd.core.Serenity.getDriver;
 import static com.example.validation.support.ProfileBounds.since;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -28,17 +25,25 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ExtendWith(SerenityJUnit5Extension.class)
 class ProfileViewDefaultTest {
 
-    private static final By ABSENT = By.id("absent");
-
-    /** PageObject sonde : expose la synchronisation héritée de {@code QaPageObject} pour l'observer. */
+    /** Sonde technique. Les vues restent privées, même pour la mesure de leur isolation. */
     static final class ProbePage extends QaPageObject {
+        private static final By ABSENT = By.id("absent");
 
-        WebSync defaultSync() {
-            return web;
+        void openFixture() {
+            getDriver().get(Fixtures.url("states.html"));
         }
 
-        WebSync profileSync(SyncTimeout profile) {
-            return web(profile);
+        boolean hasIndependentViews() {
+            var shortView = web(SyncTimeout.SHORT);
+            return shortView != web && shortView != web(SyncTimeout.SHORT);
+        }
+
+        void clickWithShortWait() {
+            web(SyncTimeout.SHORT).click(ABSENT);
+        }
+
+        void clickWithDefaultWait() {
+            web.click(ABSENT);
         }
     }
 
@@ -46,25 +51,21 @@ class ProfileViewDefaultTest {
     @Test
     @DisplayName("T77 - NON PASS - web(SHORT) : vue distincte qui expire a 5s ; web reste MEDIUM et expire a 15s ensuite")
     void T77_web_isolated() {
-        getDriver().get(Fixtures.url("states.html"));
+        ProbePage page = new ProbePage();
+        page.openFixture();
         Duration shortTimeout = Timeouts.defaultOf(SyncTimeout.SHORT);
         Duration mediumTimeout = Timeouts.defaultOf(SyncTimeout.MEDIUM);
-        ProbePage page = new ProbePage();
-
-        WebSync shortView = page.profileSync(SyncTimeout.SHORT);
-        assertNotSame(page.defaultSync(), shortView, "T77 : web(SHORT) doit rendre une vue distincte de web");
-        assertNotSame(shortView, page.profileSync(SyncTimeout.SHORT), "T77 : chaque appel a web(SHORT) rend une vue neuve");
+        assertTrue(page.hasIndependentViews(), "T77 : chaque vue SHORT doit être neuve et distincte de web");
 
         long start = System.nanoTime();
-        SyncException exShort = assertThrows(SyncException.class, () -> shortView.click(ABSENT), "T77 : vue SHORT sur absent");
+        SyncException exShort = assertThrows(SyncException.class, page::clickWithShortWait, "T77 : vue SHORT sur absent");
         long msShort = since(start);
         assertTrue(exShort.getMessage().contains("[ABSENT]"), "T77 : code [ABSENT] attendu, message=" + exShort.getMessage());
         assertTrue(msShort >= shortTimeout.toMillis() && msShort < shortTimeout.plus(Timeouts.SHORT_MARGIN).toMillis(),
                 "T77 : la vue doit expirer au profil SHORT (" + shortTimeout.toMillis() + " ms), ms=" + msShort);
 
-        WebSync defaultView = page.defaultSync();
         start = System.nanoTime();
-        SyncException exDefault = assertThrows(SyncException.class, () -> defaultView.click(ABSENT),
+        SyncException exDefault = assertThrows(SyncException.class, page::clickWithDefaultWait,
                 "T77 : web sur absent, apres usage de la vue");
         long msDefault = since(start);
         assertTrue(exDefault.getMessage().contains("[ABSENT]"), "T77 : code [ABSENT] attendu, message=" + exDefault.getMessage());

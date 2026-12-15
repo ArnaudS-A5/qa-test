@@ -4,6 +4,25 @@
 > Source : `docs/qa-test-prompt.md`, chapitre 3 (PHASE 1). Objectif : **aucun trou dans la raquette** —
 > chaque test du document figure ici avec son statut. Un test non exécuté ou en échec est **notifié**.
 
+## 2026-12-15 — Synchronisation dans les pages
+
+Socle `9660a47`, JDK 21, Maven 3.9.9 et Chromium 156 sous Linux. Fixtures en HTTP local.
+
+- [x] Confier à `NetworkRenderPage` la vue réseau bornée à la section. Deux sauvegardes
+  produisent successivement `ok 1` et `ok 2`. Déplier, replier et rouvrir dans Chromium les
+  deux étapes du rapport. Chacune contient un clic et une lecture.
+- [x] Vérifier S3 sur les deux délais et T77 sur l’isolation des profils. La sélection des
+  six tests passants inclut aussi S5, le formulaire et les sauvegardes. S4 reste désactivé
+  comme prévu. Ces sélections recoupent la CI locale.
+- [x] Confier à la page le JavaScript du témoin de masquage de T18. Vérifier le clic en
+  échec, les artefacts et le masquage. Contrôler séparément T82 dans le JSON Serenity
+  avec 13 échecs et 3 succès sur 16 vérifications, puis l’échec agrégé attendu.
+- [x] Vérifier les règles d’architecture avec quatre écarts volontaires dans une copie
+  isolée. Elles détectent une construction de `WebSync` dans une page et dans les Steps,
+  une dépendance à `SyncTimeout` et un appel JavaScript direct dans des scénarios.
+
+La campagne est ciblée. Le lancement sur Jenkins et Grid et l’analyse Sonar restent à effectuer.
+
 ## 2026-12-15 — Hiérarchie des étapes et domaine commun
 
 JDK 21, Maven 3.9.9, Chromium 156 sous Linux, fixtures servies en HTTP local. Socle `54958c9`.
