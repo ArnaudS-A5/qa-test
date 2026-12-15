@@ -4,6 +4,17 @@
 > Source : `docs/qa-test-prompt.md`, chapitre 3 (PHASE 1). Objectif : **aucun trou dans la raquette** —
 > chaque test du document figure ici avec son statut. Un test non exécuté ou en échec est **notifié**.
 
+## 2026-12-15 — Scénarios sans index de ligne
+
+Socle `9221d58`, JDK 21, Maven 3.9.9 et Chromium 156 sous Linux.
+
+- [x] Lire `utilisateur` et `option` par en-tête avec `DataRow` dans `FormReportTest`.
+- [x] Écrire un numéro de contrat par en-tête et vérifier sa persistance à la réouverture.
+- [x] Vérifier qu’un CSV multiligne sans contexte ne provoque aucune écriture sur la
+  première ligne. Vérifier séparément la compatibilité des accès techniques par index.
+- [x] Rejouer les sept tests ciblés, dont les deux contrôles d’architecture.
+- [ ] L’enchaînement automatique des jeux par ID reste différé.
+
 ## 2026-12-15 — Lecture et écriture de JDD existants
 
 Socle `a56eeac`, JDK 21, Maven 3.9.9 et Chromium 156 sous Linux.

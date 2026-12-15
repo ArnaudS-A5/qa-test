@@ -27,8 +27,9 @@ mvn test -Dtest=ConsumerArchitectureTest,QaArchitectureTest -Dmaven.test.failure
 
 Le modèle [FormReportTest](src/test/java/com/example/validation/reporting/FormReportTest.java)
 lit l’utilisateur et l’option dans [FormReportTest.csv](src/test/resources/FormReportTest.csv).
-Le gestionnaire est déclaré une seule fois dans la classe de test. L’index 0 accède à la
-première ligne après les en-têtes. Les itérations automatiques sont différées. Le test
+La classe déclare `DataRow jdd` une seule fois. Les appels `jdd.getValue("utilisateur")`
+et `jdd.getValue("option")` lisent la ligne courante par en-tête. Le CSV de cet exemple
+contient un seul jeu. Les itérations automatiques sont différées. Le test
 conserve les valeurs dans des variables locales, visibles au débogueur. Il passe les arguments
 à [FormSteps](src/test/java/com/example/validation/steps/FormSteps.java), qui orchestre les
 opérations de [FormPage](src/test/java/com/example/validation/pages/FormPage.java).
