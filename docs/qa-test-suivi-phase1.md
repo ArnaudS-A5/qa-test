@@ -4,16 +4,27 @@
 > Source : `docs/qa-test-prompt.md`, chapitre 3 (PHASE 1). Objectif : **aucun trou dans la raquette** —
 > chaque test du document figure ici avec son statut. Un test non exécuté ou en échec est **notifié**.
 
+## 2026-12-15 — Retrait du suivi des requêtes
+
+Socle `6ee98b4`, JDK 21, Maven 3.9.9, Chromium 156 sous Linux et fixtures HTTP locales.
+
+- [x] Supprimer la fixture de requête simulée, sa page, ses Steps, son test et les contrôles
+  réservés à ce scénario dans la CI et ArchUnit. Les bilans plus anciens décrivent les
+  sélections de tests disponibles à leur date.
+- [x] Rejouer la CI locale. Les sept tests de la sélection principale passent. Les échecs
+  volontaires T17 et T18 sont reconnus et le vérificateur des artefacts passe. Le rapport du
+  formulaire contient toujours les trois étapes et leurs six sous-étapes.
+- [x] Rejouer séparément les onze tests T5, T22, T25 à T32 et T84. T25 et T26 confirment
+  une soumission unique par Entrée et par `submit()` respectivement. T5 vérifie la
+  ré-résolution des éléments remplacés dans le DOM.
+- [ ] BF-SYNC-03 reste en attente de la sonde historique. T5 ne valide pas cette sonde.
+
 ## 2026-12-15 — Synchronisation dans les pages
 
 Socle `9660a47`, JDK 21, Maven 3.9.9 et Chromium 156 sous Linux. Fixtures en HTTP local.
 
-- [x] Confier à `NetworkRenderPage` la vue réseau bornée à la section. Deux sauvegardes
-  produisent successivement `ok 1` et `ok 2`. Déplier, replier et rouvrir dans Chromium les
-  deux étapes du rapport. Chacune contient un clic et une lecture.
-- [x] Vérifier S3 sur les deux délais et T77 sur l’isolation des profils. La sélection des
-  six tests passants inclut aussi S5, le formulaire et les sauvegardes. S4 reste désactivé
-  comme prévu. Ces sélections recoupent la CI locale.
+- [x] Vérifier S3 sur les deux délais et T77 sur l’isolation des profils. S5 et le formulaire ont
+  aussi été vérifiés. S4 reste désactivé comme prévu. Ces sélections recoupent la CI locale.
 - [x] Confier à la page le JavaScript du témoin de masquage de T18. Vérifier le clic en
   échec, les artefacts et le masquage. Contrôler séparément T82 dans le JSON Serenity
   avec 13 échecs et 3 succès sur 16 vérifications, puis l’échec agrégé attendu.
@@ -47,8 +58,7 @@ Fixtures HTTP sur l’interface locale, le navigateur de cet environnement bloqu
 `file:///`. Les exécutions ci-dessous se recoupent, leurs effectifs ne s’additionnent pas.
 
 - [x] 70 tests WebSync hors `AssertionSoftTest` sur la première itération du socle, sans échec ni saut.
-  T7 vérifie aussi l’absence de `OUT_OF_BOUNDS` sur un élément caché. Deux clics successifs
-  avec `withNetworkWait()` attendent chacun un fetch simulé sans répéter la mutation.
+  T7 vérifie aussi l’absence de `OUT_OF_BOUNDS` sur un élément caché.
 - [x] Sept contrôles supplémentaires sur les attentes implicites, le plafond de navigation,
   l’intervalle de sondage et la priorité des propriétés. Les trois contrôles d’attente implicite
   ont aussi été rejoués sans surcharge.

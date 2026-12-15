@@ -11,12 +11,6 @@ Le test prépare les valeurs et appelle des étapes métier. Les Steps ordonnent
 et contrôlent le résultat. Les pages héritent de `QaPageObject` et gardent leurs sélecteurs
 et leurs vues de synchronisation privées.
 
-| Couche | Exemple de double sauvegarde |
-|---|---|
-| [NetworkRenderTest](src/test/java/com/example/validation/websync/action/NetworkRenderTest.java) | Conserve les deux confirmations attendues dans des variables locales. |
-| [NetworkRenderSteps](src/test/java/com/example/validation/steps/NetworkRenderSteps.java) | Demande la sauvegarde et vérifie la confirmation. |
-| [NetworkRenderPage](src/test/java/com/example/validation/pages/NetworkRenderPage.java) | Réutilise la vue privée `web.withNetworkWait().within(SECTION)` pour les deux opérations. |
-
 Le scénario S3 vérifie les délais de la page avec une apparition à dix secondes.
 `DelayedButtonPage` sélectionne `web(SyncTimeout.SHORT)` pour la vérification anticipée et
 `web` pour le délai standard. T77 contrôle que le premier choix laisse le second intact.
@@ -357,13 +351,11 @@ src/test/java/com/example/validation/
 ├── support/                      # outillage partagé, sans test : Fixtures (file://), Timeouts (clés/défauts +
 │                                 #   garde), ProfileBounds (cible à timeout ± marge), Transitions (scénarios)
 ├── pages/                        # PageObjects — étendent QaPageObject du socle (champ WebSync `web` hérité)
-│   ├── NetworkRenderPage.java    #   sauvegardes successives sur une vue bornée
 │   ├── FormPage.java             #   formulaire local
 │   ├── LoginPage.java            #   login réel ; type(By, Secret), click, waitUntilVisible
 │   ├── CheckboxesPage.java       #   2e page (spike DOM), marqueur #checkboxes
 │   └── DelayedButtonPage.java    #   injecte #delayed après un délai ; web(SyncTimeout) par profil
 └── steps/                        # Steps @Step (orchestration ; écrites « attendu passant »)
-    ├── NetworkRenderSteps.java   #   sauvegarder et vérifier chaque confirmation
     ├── FormSteps.java            #   saisie, envoi et vérification
     ├── LoginSteps.java           #   le Secret transite jusqu'à WebSync.type (aucun clair)
     ├── CheckboxesSteps.java

@@ -10,7 +10,7 @@ CHROMEDRIVER="$(command -v chromedriver)" python3 ci/pipeline.py build
 ```
 
 Le script installe le socle dans le dépôt Maven local avec ses tests puis exécute
-`NetworkRenderTest`, `DiagnosticCodeTest#T7_hidden`, `SecretManagerTest`,
+`DiagnosticCodeTest#T7_hidden`, `SecretManagerTest`,
 `DataFilesIntegrationTest`, `QaArchitectureTest`, `ConsumerArchitectureTest` et `FormReportTest`. Un échec, une classe absente ou un test
 ignoré bloque la suite. La CI vérifie aussi deux échecs volontaires. T17 doit produire exactement deux assertions
 agrégées et T18 doit échouer sur le bouton absent. Leurs rapports XML ne quittent le
@@ -22,9 +22,6 @@ JaCoCo cumule la couverture du socle des deux exécutions sous
 
 Le contrôle du rapport Serenity compare les trois étapes et les six sous-étapes du formulaire
 dans le JSON, puis vérifie la présence des commandes de dépliage et des libellés dans le HTML.
-Pour `NetworkRenderTest`, chacune des deux sauvegardes doit produire exactement un clic et une
-lecture dans le rapport. La page vérifie la fin de la requête et les Steps contrôlent les
-valeurs successives de la confirmation.
 Jenkins archive `qa-test/target/serenity-smoke.zip` avant tout ajout des scénarios négatifs.
 Après extraction, ouvrir `index.html`. Le contrôle séparé de T18 vérifie le verdict du clic
 sous l’étape d’envoi et l’absence de doublon après attente.

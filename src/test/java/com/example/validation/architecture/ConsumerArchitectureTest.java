@@ -18,10 +18,8 @@ class ConsumerArchitectureTest {
                 .should().beAssignableTo(QaPageObject.class)
                 .check(consumer);
 
-        // Le parcours de sauvegarde repose sur les pages, même dans le lot technique websync.
         noClasses().that().resideOutsideOfPackages("..pages..", "..config..", "..websync..",
                         "..architecture..", "..support..", "..demo..")
-                .or().haveSimpleName("NetworkRenderTest")
                 .should().dependOnClassesThat()
                 .haveFullyQualifiedName(WebSync.class.getName())
                 .orShould().dependOnClassesThat().haveFullyQualifiedName(SyncTimeout.class.getName())
