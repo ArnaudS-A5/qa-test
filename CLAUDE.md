@@ -7,6 +7,16 @@ tests qui **valident au navigateur réel** le socle `qa-socle` (dépôt
 [`ArnaudS-A5/qa-template`](https://github.com/ArnaudS-A5/qa-template)), consommé comme dépendance Maven.
 C'est aussi un **harnais de non-régression** pérenne : on **ne supprime aucun test existant**.
 
+## Modèle de scénario fonctionnel (D23)
+
+Prendre `reporting/FormReportTest`, `steps/FormSteps` et `pages/FormPage` comme exemple.
+Garder les variables locales dans la classe de test. Chaque méthode `@Step` de la classe de
+Steps orchestre une partie du parcours. Les pages utilisent la façade qui publie automatiquement
+ses actions en sous-étapes. Les classes de `steps/websync` servent aux contrôles techniques du socle.
+Conserver le package consommateur `com.example.validation` hors de la racine du socle `com.example.qa`.
+La CI vérifie aussi le rapport après agrégation. Le mélange de JUnit pur et de Serenity 4.2.22
+nécessite l’isolation des classes de validation configurée dans Surefire.
+
 ## Prérequis d'environnement
 
 - **Java 17** obligatoire (cible du socle ; au-delà, le hook `assertThrows` de Serenity ne s'installe pas).
@@ -54,9 +64,9 @@ package** (par nom de classe pour `soft`), chacune avec ses propres propriétés
 | Exécution | Sélection | Propriétés posées |
 |---|---|---|
 | `defaults` | tout ce qui n'est pas dans les autres groupes (un nouveau test n'est jamais oublié) | **aucune** : défauts du socle (SHORT 5 s, MEDIUM 15 s, LONG 60 s, EXTRA_LONG 120 s, pageLoad 2 min) |
-| `configured` | package `org.automation.config.configured` | `short=10s`, `medium=25s`, `long=30s`, `extraLong=40s`, `pageLoadTimeout=10s` |
-| `precedence` | package `org.automation.config.precedence` | `environment=override-D` (T24) |
-| `polling` | package `org.automation.config.polling` | `pollingInterval=2000ms` (T78 ; défaut socle 250 ms) |
+| `configured` | package `com.example.validation.config.configured` | `short=10s`, `medium=25s`, `long=30s`, `extraLong=40s`, `pageLoadTimeout=10s` |
+| `precedence` | package `com.example.validation.config.precedence` | `environment=override-D` (T24) |
+| `polling` | package `com.example.validation.config.polling` | `pollingInterval=2000ms` (T78 ; défaut socle 250 ms) |
 | `soft` | classes `**/websync/assertion/AssertionSoft*Test` (le package `assertion` contient aussi les assertions dures, qui restent dans `defaults`) | `qa.assertions.soft=true` (partout ailleurs, `should*` durs), `short=1s` (un `should*` en échec attend le timeout du profil). Tests : T17 et T82, `@Disabled`, lancés à la main par cette exécution |
 
 - **Valeurs écrites à un seul endroit (le pom)** : les tests aux limites les **lisent** via
@@ -90,7 +100,7 @@ T17 et T82 (soft-assert, `AssertionSoftTest`) se lancent par l'exécution `soft`
 
 ```
 pom.xml                              # parent qa-parent ; UNE dépendance : qa-socle ; profil `campagne`
-src/test/java/org/automation/
+src/test/java/com/example/validation/
   config/                            # Configuration et horloge du moteur de synchro, rangées par GROUPE du pom
     defaults/                        #   exécution « defaults » (aucune clé)
       Profile{Short,Medium}DefaultTest  #   bornes ± marge aux défauts du socle (L5 : SHORT 5 s, MEDIUM 15 s)

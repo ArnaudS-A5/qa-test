@@ -5,6 +5,27 @@ Projet de tests **Selenium Java / Serenity BDD (sans Cucumber) / JUnit 5 / Maven
 [`ArnaudS-A5/qa-template`](https://github.com/ArnaudS-A5/qa-template)) : c'est lui qui fournit
 les dépendances (Selenium, Serenity, JUnit 5, POI, log) **et** les comportements maison.
 
+## Lire un parcours dans le rapport Serenity
+
+Le modèle [FormReportTest](src/test/java/com/example/validation/reporting/FormReportTest.java)
+conserve les valeurs dans des variables locales, visibles au débogueur. Il passe les arguments
+à [FormSteps](src/test/java/com/example/validation/steps/FormSteps.java), qui orchestre les
+opérations de [FormPage](src/test/java/com/example/validation/pages/FormPage.java).
+Les classes sous `steps/websync` servent aux tests techniques de chaque méthode du socle.
+
+Lancer `mvn clean verify -Dtest=FormReportTest` puis ouvrir `target/site/serenity/index.html`.
+Dans « Envoi du formulaire avec confirmation », déplier « Choisir une option et envoyer le
+formulaire » pour voir la sélection, le clic sur la case et le clic sur le bouton dans cet ordre.
+Le socle crée les sous-étapes pour les interactions de façade effectuées pendant une étape.
+Un appel direct à WebDriver, comme l’ouverture de la fixture, reste dans l’étape parente.
+
+Le domaine commun est `com.example`. Le projet de validation utilise désormais le package et
+le `groupId` `com.example.validation`. Mettre à jour les filtres de classes et les mappings externes
+qui référencent les anciens noms qualifiés. Le parent Maven et la dépendance restent sous
+`com.example.qa`. Le réglage Surefire `reuseForks=false` est local à ce projet. Une JVM par classe
+augmente le temps de démarrage et évite que Serenity 4.2.22 omette tous les rapports quand le plan
+JUnit se termine par une classe sans extension Serenity.
+
 ## Principe de consommation (décision D6-bis du socle)
 
 - `qa-test` **hérite** du parent `com.example.qa:qa-parent` → toutes les versions (dépendances
@@ -118,7 +139,7 @@ sur le site de démonstration dépendent toujours de sa disponibilité.
 
 ### 6. Soft-assert : T17 et T82, lancés à la main
 
-T17 et T82 (`src/test/java/org/automation/websync/assertion/AssertionSoftTest.java`) sont **rouges à dessein** :
+T17 et T82 (`src/test/java/com/example/validation/websync/assertion/AssertionSoftTest.java`) sont **rouges à dessein** :
 `@Disabled`, hors campagne et hors CI. On les lance par l'exécution `soft` du pom, qui porte leurs clés
 (`qa.assertions.soft=true`, SHORT à 1 s), et **pas** par `-Dtest` (qui désactive le profil `campagne`, donc ces
 clés). Une commande par navigateur :
@@ -159,9 +180,9 @@ chacune avec ses propriétés et ses JVM en parallèle (`forkCount`) :
 | Exécution | Sélection | Propriétés posées par le pom |
 |---|---|---|
 | `defaults` | tout le reste (un nouveau test n'est jamais oublié) | **aucune** : SHORT 5 s, MEDIUM 15 s, LONG 60 s, EXTRA_LONG 120 s, pageLoad 2 min |
-| `configured` | package `org.automation.config.configured` | `short=10s`, `medium=25s`, `long=30s`, `extraLong=40s`, `pageLoadTimeout=10s` |
-| `precedence` | package `org.automation.config.precedence` | `environment=override-D` (T24) |
-| `polling` | package `org.automation.config.polling` | `pollingInterval=2000ms` (T78 ; défaut socle 250 ms) |
+| `configured` | package `com.example.validation.config.configured` | `short=10s`, `medium=25s`, `long=30s`, `extraLong=40s`, `pageLoadTimeout=10s` |
+| `precedence` | package `com.example.validation.config.precedence` | `environment=override-D` (T24) |
+| `polling` | package `com.example.validation.config.polling` | `pollingInterval=2000ms` (T78 ; défaut socle 250 ms) |
 | `soft` | classes `**/websync/assertion/AssertionSoft*Test` (les assertions dures du même package restent dans `defaults`) | `qa.assertions.soft=true` (partout ailleurs, `should*` durs), `short=1s` (un `should*` en échec attend le timeout du profil). Tests : T17 et T82, `@Disabled`, lancés à la main par cette exécution (§6) |
 
 **Règle des tests aux limites (± 5 s).** Cas passant : la cible apparaît à `timeout − 5 s`, le clic
@@ -285,7 +306,7 @@ mvn test -Dtest='LoginTest#S4_login_failure_captured' \
 ## Architecture (Page Object Model)
 
 ```
-src/test/java/org/automation/
+src/test/java/com/example/validation/
 ├── config/                       # configuration et horloge du moteur de synchro, rangées par GROUPE du pom
 │   ├── defaults/                 #   Profile{Short,Medium}DefaultTest (L5), ProfileViewDefaultTest (T77),
 │   │                             #   ImplicitWaitDefaultTest (L1, L2, L6) — aucune clé
@@ -307,6 +328,7 @@ src/test/java/org/automation/
 │   ├── wait/                     #   WaitStateTest (T15, T59-T66), WaitDurationTest (T67-T70),
 │   │                             #   WaitFluentTest (T1, T5)
 │   └── diagnostic/               #   DiagnosticCodeTest (T2, T7-T10bis), DiagnosticCauseTest (T71-T74)
+├── reporting/                    # FormReportTest, parcours fonctionnel dépliable
 ├── failure/                      # capture d'échec (@Disabled) : Artifact{Producer,Verifier}Test (T18-T23),
 │                                 #   RawDom{Producer,Verifier}Test (T19, site réel, en parallèle)
 ├── site/                         # PHASE 2, site réel : LoginTest (S5, S4 @Disabled), DynamicWaitTest (S3)
@@ -314,10 +336,12 @@ src/test/java/org/automation/
 ├── support/                      # outillage partagé, sans test : Fixtures (file://), Timeouts (clés/défauts +
 │                                 #   garde), ProfileBounds (cible à timeout ± marge), Transitions (scénarios)
 ├── pages/                        # PageObjects — étendent QaPageObject du socle (champ WebSync `web` hérité)
+│   ├── FormPage.java             #   formulaire local
 │   ├── LoginPage.java            #   login réel ; type(By, Secret), click, waitUntilVisible
 │   ├── CheckboxesPage.java       #   2e page (spike DOM), marqueur #checkboxes
 │   └── DelayedButtonPage.java    #   injecte #delayed après un délai ; web(SyncTimeout) par profil
 └── steps/                        # Steps @Step (orchestration ; écrites « attendu passant »)
+    ├── FormSteps.java            #   saisie, envoi et vérification
     ├── LoginSteps.java           #   le Secret transite jusqu'à WebSync.type (aucun clair)
     ├── CheckboxesSteps.java
     ├── DelayedButtonSteps.java

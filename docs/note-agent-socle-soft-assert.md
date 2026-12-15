@@ -7,7 +7,7 @@
 échec n'est pas signalé à Serenity ».
 
 > **Suite (2026-10-19)** : **corrigé** par le socle (`81f66d5`, `da57c34`). Le « T83 » annoncé ci-dessous n'a
-> pas été créé : c'est **T82** (aujourd'hui `qa-test/src/test/java/org/automation/websync/assertion/AssertionSoftTest.java`)
+> pas été créé : c'est **T82** (aujourd'hui `qa-test/src/test/java/com/example/validation/websync/assertion/AssertionSoftTest.java`)
 > qui a été refondu pour vérifier ce comportement, avec 16 `should*` (13 KO, 3 OK, le dernier OK) au lieu de 8.
 > Critères 1, 2, 3, 5 et 6 vérifiés sur Chrome et Firefox. Critère 4 : le vote de fin lève bien l'agrégat des
 > 13 échecs dans l'ordre ; le message de Serenity, lui, compte 14 entrées (les 13 échecs, plus l'agrégat qui les
@@ -63,7 +63,7 @@ Lecture :
 - **C** montre ce que Serenity sait déjà faire pour **un** échec : étape rouge, capture, `{step}.html` (par
   `RawDomCaptureListener` au `stepFailed`). C'est ce rendu qu'on veut pour **chaque** échec soft.
 
-Reproduire (dans `qa-test`, avec la base d'étapes `qa-test/src/test/java/org/automation/steps/websync/EtatSteps.java`) :
+Reproduire (dans `qa-test`, avec la base d'étapes `qa-test/src/test/java/com/example/validation/steps/websync/EtatSteps.java`) :
 
 ```java
 @ExtendWith(SerenityJUnit5Extension.class)
@@ -116,5 +116,5 @@ qu'une imputation à la dernière étape se voie), avec `qa.assertions.soft=true
 2. Dans `qa-test` : la sonde ci-dessus doit donner « #cache visible » **rouge** et « #absent présent » rouge,
    les autres vertes, verdict FAILED avec 2 échecs ; puis T83 (une fois écrit) doit satisfaire les 6 critères.
 3. Non-régression : campagne `qa-test` complète, Chrome puis Firefox (`qa-test/README.md`, « Lancer les
-   tests », §3) : T82 (`qa-test/src/test/java/org/automation/websync/etat/soft/SoftAssertionsTest.java`)
+   tests », §3) : T82 (`qa-test/src/test/java/com/example/validation/websync/etat/soft/SoftAssertionsTest.java`)
    et les `should*` durs (T16, T34, T48 à T58) restent verts.

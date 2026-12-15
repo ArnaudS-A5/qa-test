@@ -11,7 +11,7 @@ CHROMEDRIVER="$(command -v chromedriver)" python3 ci/pipeline.py build
 
 Le script installe le socle dans le dépôt Maven local avec ses tests puis exécute
 `NetworkRenderTest`, `DiagnosticCodeTest#T7_hidden`, `SecretManagerTest`,
-`DataFilesIntegrationTest` et `QaArchitectureTest`. Un échec, une classe absente ou un test
+`DataFilesIntegrationTest`, `QaArchitectureTest` et `FormReportTest`. Un échec, une classe absente ou un test
 ignoré bloque la suite. La CI vérifie aussi deux échecs volontaires. T17 doit produire exactement deux assertions
 agrégées et T18 doit échouer sur le bouton absent. Leurs rapports XML ne quittent le
 bilan JUnit standard qu’après vérification du motif. Ils sont conservés dans
@@ -19,6 +19,12 @@ bilan JUnit standard qu’après vérification du motif. Ils sont conservés dan
 fichiers KO et le journal live. Un test attendu en échec qui passe fait échouer le job.
 JaCoCo cumule la couverture du socle des deux exécutions sous
 `qa-template/qa-socle/target/site/jacoco/`. Le projet consommateur contient les tests.
+
+Le contrôle du rapport Serenity compare les trois étapes et les six sous-étapes du formulaire
+dans le JSON, puis vérifie la présence des commandes de dépliage et des libellés dans le HTML.
+Jenkins archive `qa-test/target/serenity-smoke.zip` avant tout ajout des scénarios négatifs.
+Après extraction, ouvrir `index.html`. Le contrôle séparé de T18 vérifie le verdict du clic
+sous l’étape d’envoi et l’absence de doublon après attente.
 
 ## Grid
 

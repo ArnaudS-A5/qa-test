@@ -308,7 +308,7 @@ natif de Serenity (`StepEventBus.enableSoftAsserts()`) **ne convient pas** : mes
 Corrigé par le socle : `81f66d5` (chaque échec soft dans une étape devient une sous-étape rouge, les étapes
 suivantes ne sont ni sautées ni privées de WebDriver ; l'extension rattache l'échec final au test) et
 `da57c34` (un dump `{step}.html` par step en échec). Vérifié par T82
-(`qa-test/src/test/java/org/automation/websync/assertion/AssertionSoftTest.java` depuis le 2026-10-20, refondu à cette occasion
+(`qa-test/src/test/java/com/example/validation/websync/assertion/AssertionSoftTest.java` depuis le 2026-10-20, refondu à cette occasion
 au lieu de créer le T83 prévu par la note), Chrome et Firefox : 13 étapes en échec **rouges**, 3 vertes dont la
 dernière, aucune sautée, 13 `{step}.html`, test FAILED. Mode dur inchangé (T16, T34, T48 à T58 verts dans la
 campagne du 2026-10-18, socle corrigé).

@@ -204,7 +204,7 @@ prouve qu'elle est lue. Les valeurs vivent dans le `pom.xml` (groupes `defaults`
 | T24 | précédence `-D` > `serenity.conf` | override une clé | `-D` gagne |
 
 **Surface de l'API `WebSync` (fixtures `fixtures/websync/<domaine>/` et partagées)** — un sous-package de
-`org.automation.websync` par domaine du socle ; chaque test vérifie l'effet de **chaque** action :
+`com.example.validation.websync` par domaine du socle ; chaque test vérifie l'effet de **chaque** action :
 
 | # | Quoi | Fixture | Attendu |
 |---|---|---|---|
@@ -258,7 +258,7 @@ Navigation réaliste + couverture de la **surface d'interaction** sur widgets r�
 | S4 | password réel + masquage à l'échec | *the-internet* : Login (`/login`) | saisie OK, `value` blanchie si KO |
 | S5 | reprise des PageObjects existants (non-régression) | site déjà en place | tout reste vert |
 
-Tests en place (`org.automation.site`) : **S3** = `DynamicWaitTest` (`S3_short`, `S3_medium` : profil
+Tests en place (`com.example.validation.site`) : **S3** = `DynamicWaitTest` (`S3_short`, `S3_medium` : profil
 `SyncTimeout` passé par le PageObject), **S4** = `LoginTest#S4_login_failure_captured` (`@Disabled`, capture KO
 et masquage), **S5** = `LoginTest#S5_login_valid`. S1 et S2 restent à écrire.
 

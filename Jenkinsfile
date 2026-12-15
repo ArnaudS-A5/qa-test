@@ -30,7 +30,7 @@ pipeline {
             post {
                 always {
                     junit testResults: '**/target/surefire-reports/TEST-*.xml', allowEmptyResults: true
-                    archiveArtifacts artifacts: 'qa-template/qa-socle/target/site/jacoco/**', allowEmptyArchive: true
+                    archiveArtifacts artifacts: 'qa-template/qa-socle/target/site/jacoco/**,qa-test/target/serenity-smoke.zip', allowEmptyArchive: true
                 }
             }
         }

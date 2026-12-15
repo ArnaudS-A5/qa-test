@@ -4,6 +4,24 @@
 > Source : `docs/qa-test-prompt.md`, chapitre 3 (PHASE 1). Objectif : **aucun trou dans la raquette** —
 > chaque test du document figure ici avec son statut. Un test non exécuté ou en échec est **notifié**.
 
+## 2026-12-15 — Hiérarchie des étapes et domaine commun
+
+JDK 21, Maven 3.9.9, Chromium 156 sous Linux, fixtures servies en HTTP local. Socle `54958c9`.
+
+- [x] Harmoniser les noms qualifiés et les filtres Surefire. ArchUnit contrôle effectivement
+  `com.example.validation`, distinct de `com.example.qa`.
+- [x] Reproduire le rapport vide en suite mixte. Isoler les classes dans `qa-test` et vérifier
+  que les trois tests Serenity du lot produisent leur rapport malgré la présence de JUnit pur.
+- [x] Vérifier dans Chromium le dépliage et le repli des trois étapes de `FormReportTest`.
+  Six opérations apparaissent dans l’ordre attendu. L’archive CI extraite a aussi été vérifiée.
+- [x] Exécuter le pipeline local. 113 tests du socle, 7 tests consommateurs, 2 échecs volontaires
+  reconnus (T17 et T18), 1 vérificateur d’artefacts réussi. Le clic T18 est en erreur sous
+  l’envoi, après un clic réussi. JaCoCo mesure 868 lignes couvertes sur 1 336 pour les passes instrumentées.
+- [x] Rejouer T82 séparément. 13 contrôles rouges, 3 verts, 13 relevés HTML. Échec agrégé attendu.
+- [x] Campagne complémentaire de 30 tests, dont 29 réussis et S4 désactivé à dessein. Elle couvre
+  les actions, le DOM, les listes, les conteneurs imbriqués, les attentes, T48 et la connexion S5.
+- [ ] Qualifier sur Jenkins, Grid et SonarQube distants et vérifier le rendu sur appareil mobile.
+
 ## 2026-12-14 — Chromium 156 sous Linux, JDK 21, Maven 3.9.9
 
 Fixtures HTTP sur l’interface locale, le navigateur de cet environnement bloque les URL
@@ -104,7 +122,7 @@ Une première passe, lancée par erreur sous **Java 25** (JDK par défaut du ter
 - **Fixtures** en anglais, rangées comme les tests ; seul contenu modifié : le lien de `window-parent.html` vers
   `window-child.html`.
 
-**Correspondance des classes** (chemins relatifs à `src/test/java/org/automation/`). Les méthodes gardent leur
+**Correspondance des classes** (chemins relatifs à `src/test/java/com/example/validation/`). Les méthodes gardent leur
 ID : on retrouve un test par son ID (`T43_`, `L4_`…).
 
 | Ancien | Nouveau |
@@ -160,7 +178,7 @@ T82, désormais `@Disabled`, a rejoint les ignorés.
 > Section antérieure, conservée comme trace (elle primait sur les suivantes).
 
 **Ce qui a changé depuis le 2026-10-18 (matin) :**
-- **Surface de l'API `WebSync` couverte** : T25 à T82 dans `org.automation.websync` (un sous-package par
+- **Surface de l'API `WebSync` couverte** : T25 à T82 dans `com.example.validation.websync` (un sous-package par
   domaine : `action`, `within`, `select`, `lecture`, `etat`, `etat/soft`, `attente`, `exception`), T77 et T78
   dans `sync/`, sur des fixtures dédiées (`fixtures/websync/`). Couverture fonctionnelle **100 % (78/78)**
   méthodes publiques de synchro, contre 20 % (16/78). Détail des tests : `qa-test-prompt.md` §3.
@@ -303,7 +321,7 @@ ne sont **pas** des tests : ils n'existent pas dans les tableaux et ne sont donc
 | POM (`qa-parent` parent, `qa-socle` sans version) | ✅ Prêt | conforme, inchangé |
 | `serenity.conf` (environment=qatest, implicit 3s, soft=false, page-load normal, reporting off) | ✅ Prêt | aligné sur le prompt |
 | Fixtures HTML (10) sous `src/test/resources/fixtures/` | ✅ Prêt | appear, disappear, rerender, hidden, disabled, overlay, offscreen, slowload, form, nested |
-| Utilitaire `Fixtures.url(...)` (résolution `file://`) | ✅ Prêt | `org.automation.support.Fixtures` |
+| Utilitaire `Fixtures.url(...)` (résolution `file://`) | ✅ Prêt | `com.example.validation.support.Fixtures` |
 | Chrome / Firefox / Maven | ✅ Prêt | Chrome 150, Firefox 152, Maven 3.9.12 |
 | Tests JUnit L1–L6 / T* | ✅ Écrits + exécutés (Chrome **et** Firefox) | 25 tests couverts sur les deux navigateurs |
 
