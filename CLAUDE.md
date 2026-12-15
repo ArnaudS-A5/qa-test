@@ -14,7 +14,7 @@ Garder les variables locales dans la classe de test. Chaque méthode `@Step` de 
 Steps orchestre une partie du parcours. Seules les pages métier choisissent le profil et utilisent `web` hérité de `QaPageObject`. La façade publie automatiquement
 ses actions en sous-étapes. Les classes de `steps/websync` servent aux contrôles techniques du socle.
 Conserver le package consommateur `com.example.validation` hors de la racine du socle `com.example.qa`.
-La CI vérifie aussi le rapport après agrégation. Le mélange de JUnit pur et de Serenity 4.2.22
+Vérifier le rapport après agrégation. Le mélange de JUnit pur et de Serenity 4.2.22
 nécessite l’isolation des classes de validation configurée dans Surefire.
 
 ## Prérequis d'environnement
@@ -47,9 +47,9 @@ mvn test -Dtest=ImplicitWaitDefaultTest
 mvn test -Dtest='ProfileMediumConfiguredTest#L4_medium_high' -Dqa.sync.timeout.medium=25s
 
 # Chrome PUIS Firefox en une commande, résultats conservés dans target-chrome/ et target-firefox/ :
-# README « Lancer les tests » §3 (jamais & entre deux campagnes : même target/). CI Jenkins : §5.
+# README « Lancer les tests » §3 (jamais & entre deux campagnes : même target/).
 
-# Build rouge au 1er échec (CI) : par défaut le pom IGNORE les échecs pour collecter 100 % des résultats
+# Faire échouer le build si un test échoue. Par défaut, le pom ignore les échecs pour collecter 100 % des résultats
 mvn clean verify -Dmaven.test.failure.ignore=false
 ```
 
@@ -160,7 +160,7 @@ docs/                                # prompt de validation, suivi d'exécution,
 
 ### Les trois phases (cf. `docs/qa-test-prompt.md`)
 
-1. **PHASE 1 — fixtures locales** (`file://` par défaut, HTTP via `-Dqa.fixtures.baseUrl` ou `python3 ci/pipeline.py build`) : contrôle exact des délais/états pour valider
+1. **PHASE 1 — fixtures locales** (`file://` par défaut, HTTP via `-Dqa.fixtures.baseUrl` comme décrit au §5 du README) : contrôle exact des délais/états pour valider
    les **bornes** des mécanismes d'attente. Chaque fixture lit ses paramètres (`?delay=N`, `?ms=N`…).
 2. **PHASE 2 — sites réels** : navigation réaliste + surface d'interaction sur widgets réels (référence
    `the-internet.herokuapp.com`). **Réutiliser** les PageObjects existants (non-régression S5).
@@ -249,7 +249,7 @@ Branches : `main` (stable) → `develop` (intégration) → `feature/*` / `fix/*
 vers `main` sont des releases (squash au besoin).
 
 Convention de commit (uniforme, sans exception) : `<type>(<scope>): <résumé impératif court>` en français.
-- Types : `feat|fix|test|refactor|core|docs|ci`. `core` = build, configuration, outillage (jamais `chore`).
+- Types : `feat|fix|test|refactor|core|docs`. `core` = build, configuration, outillage (jamais `chore`).
 - La portée est **toujours** présente, y compris pour la documentation : `docs(readme): …`, jamais `docs: …`.
 - Scopes usuels : `build`, `config`, `fixtures`, `pages`, `sync`, `diagnostic`, `secret`, `assertions`,
   `failure` ; pour `docs`, le nom du document : `readme`, `claude`, `prompt`, `suivi`, `socle`.
@@ -327,8 +327,7 @@ Convention de commit (uniforme, sans exception) : `<type>(<scope>): <résumé im
   1. producteurs d'artefacts `@Disabled` à transformer en **prérequis** de leurs vérificateurs (T18-T23) ;
   2. écart socle encore ouvert : `[OUT_OF_BOUNDS]` faux positif sur `display:none` (T7, suggestions §4) ;
   3. **PHASE 2** : tests S1 et S2 sur sites réels ;
-  4. **PHASE 3** : parallélisme (un DOM par test KO, pas de fuite `ThreadLocal`) ;
-  5. `Jenkinsfile` réel (README « Lancer les tests » §5, pipeline non encore exécuté).
+  4. **PHASE 3** : parallélisme (un DOM par test KO, pas de fuite `ThreadLocal`).
 
 ## Documentation de référence
 

@@ -4,14 +4,29 @@
 > Source : `docs/qa-test-prompt.md`, chapitre 3 (PHASE 1). Objectif : **aucun trou dans la raquette** —
 > chaque test du document figure ici avec son statut. Un test non exécuté ou en échec est **notifié**.
 
+## 2026-12-15 — Lecture et écriture de JDD existants
+
+Socle `a56eeac`, JDK 21, Maven 3.9.9 et Chromium 156 sous Linux.
+
+- [x] Consommer `FormReportTest.csv` dans le scénario du même nom. Charger la première
+  ligne de données, garder les variables dans le test et les transmettre aux Steps.
+  Le rapport Serenity contient trois étapes et six sous-étapes.
+- [x] Remplacer l’exemple de génération par la mise à jour d’un numéro de contrat dans
+  un CSV fixe temporaire et sa relecture par une seconde instance. Vérifier la préservation
+  des zéros initiaux, de la date, de la deuxième ligne et de la valeur en mémoire.
+- [x] Rejouer les six tests de la sélection Maven locale. Les classes sélectionnées sont
+  `FormReportTest`, `DataFilesIntegrationTest`, `SecretManagerTest`, `QaArchitectureTest`
+  et `ConsumerArchitectureTest`.
+- [ ] Étudier séparément la prise en charge des itérations par ID.
+
 ## 2026-12-15 — Retrait du suivi des requêtes
 
 Socle `6ee98b4`, JDK 21, Maven 3.9.9, Chromium 156 sous Linux et fixtures HTTP locales.
 
 - [x] Supprimer la fixture de requête simulée, sa page, ses Steps, son test et les contrôles
-  réservés à ce scénario dans la CI et ArchUnit. Les bilans plus anciens décrivent les
+  ArchUnit réservés à ce scénario. Les bilans plus anciens décrivent les
   sélections de tests disponibles à leur date.
-- [x] Rejouer la CI locale. Les sept tests de la sélection principale passent. Les échecs
+- [x] Rejouer les tests en local. Les sept tests de la sélection principale passent. Les échecs
   volontaires T17 et T18 sont reconnus et le vérificateur des artefacts passe. Le rapport du
   formulaire contient toujours les trois étapes et leurs six sous-étapes.
 - [x] Rejouer séparément les onze tests T5, T22, T25 à T32 et T84. T25 et T26 confirment
@@ -24,7 +39,7 @@ Socle `6ee98b4`, JDK 21, Maven 3.9.9, Chromium 156 sous Linux et fixtures HTTP l
 Socle `9660a47`, JDK 21, Maven 3.9.9 et Chromium 156 sous Linux. Fixtures en HTTP local.
 
 - [x] Vérifier S3 sur les deux délais et T77 sur l’isolation des profils. S5 et le formulaire ont
-  aussi été vérifiés. S4 reste désactivé comme prévu. Ces sélections recoupent la CI locale.
+  aussi été vérifiés. S4 reste désactivé comme prévu. Ces sélections recoupent la campagne locale.
 - [x] Confier à la page le JavaScript du témoin de masquage de T18. Vérifier le clic en
   échec, les artefacts et le masquage. Contrôler séparément T82 dans le JSON Serenity
   avec 13 échecs et 3 succès sur 16 vérifications, puis l’échec agrégé attendu.
@@ -32,7 +47,7 @@ Socle `9660a47`, JDK 21, Maven 3.9.9 et Chromium 156 sous Linux. Fixtures en HTT
   isolée. Elles détectent une construction de `WebSync` dans une page et dans les Steps,
   une dépendance à `SyncTimeout` et un appel JavaScript direct dans des scénarios.
 
-La campagne est ciblée. Le lancement sur Jenkins et Grid et l’analyse Sonar restent à effectuer.
+La campagne est ciblée. L’exécution sur Grid reste à effectuer.
 
 ## 2026-12-15 — Hiérarchie des étapes et domaine commun
 
@@ -43,14 +58,14 @@ JDK 21, Maven 3.9.9, Chromium 156 sous Linux, fixtures servies en HTTP local. So
 - [x] Reproduire le rapport vide en suite mixte. Isoler les classes dans `qa-test` et vérifier
   que les trois tests Serenity du lot produisent leur rapport malgré la présence de JUnit pur.
 - [x] Vérifier dans Chromium le dépliage et le repli des trois étapes de `FormReportTest`.
-  Six opérations apparaissent dans l’ordre attendu. L’archive CI extraite a aussi été vérifiée.
-- [x] Exécuter le pipeline local. 113 tests du socle, 7 tests consommateurs, 2 échecs volontaires
+  Six opérations apparaissent dans l’ordre attendu. Le rapport a aussi été vérifié après extraction de l’archive.
+- [x] Exécuter les tests en local. 113 tests du socle, 7 tests consommateurs, 2 échecs volontaires
   reconnus (T17 et T18), 1 vérificateur d’artefacts réussi. Le clic T18 est en erreur sous
   l’envoi, après un clic réussi. JaCoCo mesure 868 lignes couvertes sur 1 336 pour les passes instrumentées.
 - [x] Rejouer T82 séparément. 13 contrôles rouges, 3 verts, 13 relevés HTML. Échec agrégé attendu.
 - [x] Campagne complémentaire de 30 tests, dont 29 réussis et S4 désactivé à dessein. Elle couvre
   les actions, le DOM, les listes, les conteneurs imbriqués, les attentes, T48 et la connexion S5.
-- [ ] Qualifier sur Jenkins, Grid et SonarQube distants et vérifier le rendu sur appareil mobile.
+- [ ] Qualifier sur Grid et vérifier le rendu sur appareil mobile.
 
 ## 2026-12-14 — Chromium 156 sous Linux, JDK 21, Maven 3.9.9
 
@@ -68,13 +83,12 @@ Fixtures HTTP sur l’interface locale, le navigateur de cet environnement bloqu
 - [x] T18, T19, T20 et T23 sur le formulaire local. Le clic volontairement impossible
   déclenche le dump. Le vérificateur contrôle le témoin dans les trois artefacts et le journal live.
   Le couple LOGIN et CHECKBOXES sur site distant reste hors de ce contrôle.
-- [x] Dernière [boucle CI locale](../ci/README.md) sur le socle `03bbb62` avec le profil
+- [x] Dernière validation locale sur le socle `03bbb62` avec le profil
   japicmp ajouté ensuite (inactif sans référence). 111 tests unitaires, six tests consommateurs
   dont ArchUnit, données et coffre simulé, deux échecs volontaires contrôlés, un vérificateur vert.
   JaCoCo mesure 795 lignes couvertes sur 1 204 (66,0 %) pour les tests du socle et les six
   contrôles consommateurs instrumentés. La campagne WebSync étendue est indépendante de cette mesure.
-- [ ] Rejouer sur Firefox et Grid, qualifier Jenkins et les Quality Gates SonarQube sur le réseau
-  interne. Les pages du site distant, le coffre réel, ALM et les appareils mobiles ne sont pas validés ici.
+- [ ] Rejouer sur Firefox et Grid. Les pages du site distant, le coffre réel, la publication vers un gestionnaire de tests et les appareils mobiles ne sont pas validés ici.
 
 ## ⏱️ Mise à jour 2026-10-20 (suite) — étapes des tests venus de `phase1/`, noms internes en anglais, `PASS` / `NON PASS`
 

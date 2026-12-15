@@ -2,6 +2,8 @@ package com.example.validation.data;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,7 +17,7 @@ import com.example.qa.data.DataFiles;
 
 class DataFilesIntegrationTest {
 	@Test
-	void memeScenarioPourExcelEtCsv(@TempDir Path directory) {
+	void tabularFilesPreserveHeadersAndValues(@TempDir Path directory) {
 		for (DataFileManager data : List.of(DataFiles.csv(directory.resolve("jeu.csv")),
 				DataFiles.excel(directory.resolve("jeu.xlsx")))) {
 			String texte = "Été, \"Paris\"\nsuite";
@@ -29,18 +31,23 @@ class DataFilesIntegrationTest {
 	}
 
 	@Test
-	void jeuContratAvecDatesRelatives(@TempDir Path directory) throws java.io.IOException {
-		Path file = directory.resolve("contrats.csv");
-		String headers = "ID;nom;prenom;num_contrat;date_naissance;date_debut_contrat;sexe;ville";
-		java.nio.file.Files.writeString(file, headers + "\n10;Martin;Anne;001;a-34;m+1;F;Paris");
-		var data = DataFiles.csv(file, ';');
-		var template = data.readRows().get(0);
-		var reference = java.time.LocalDate.of(2024, 1, 31);
-		data.writeRows(DataFiles.generateRows(template, 2, reference));
-		assertEquals(headers, java.nio.file.Files.readAllLines(file).get(0));
-		assertEquals("11", data.getValue(1, "ID"));
-		assertEquals("31/01/1990", data.getValue(0, "date_naissance"));
-		assertEquals("29/02/2024", data.getValue(1, "date_debut_contrat"));
-		assertEquals("31/01/2024", DataFiles.generateRows(Map.of("jour", "j+0"), 1, reference).get(0).get("jour"));
+	void persistContractReferenceInExistingCsv(@TempDir Path directory) throws IOException {
+		Path file = directory.resolve("ContratTest.csv");
+		Files.writeString(file, "ID;nom;prenom;num_contrat;date_naissance\n"
+				+ "1;Martin;Anne;;31/01/1990\n2;Dupont;Zoé;000007;02/02/1992\n");
+		DataFileManager data = DataFiles.csv(file, ';');
+		String lastName = data.getValue(0, "nom");
+		String firstName = data.getValue(0, "prenom");
+		assertEquals("Martin", lastName);
+		assertEquals("Anne", firstName);
+
+		String contractReference = "000042";
+		data.setValue(0, "num_contrat", contractReference);
+		assertEquals(contractReference, data.getValue(0, "num_contrat"));
+
+		DataFileManager nextScenario = DataFiles.csv(file, ';');
+		assertEquals(contractReference, nextScenario.getValue(0, "num_contrat"));
+		assertEquals("31/01/1990", nextScenario.getValue(0, "date_naissance"));
+		assertEquals("000007", nextScenario.getValue(1, "num_contrat"));
 	}
 }

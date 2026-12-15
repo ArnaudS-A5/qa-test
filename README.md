@@ -17,12 +17,18 @@ Le scénario S3 vérifie les délais de la page avec une apparition à dix secon
 
 Les tests techniques de `config`, `websync` et `steps/websync` exercent aussi la façade directement
 pour observer les délais, les exceptions et les interactions isolées. Les parcours métier
-suivent le modèle ci-dessus. La CI le vérifie avec `ConsumerArchitectureTest` et le contrôle
-`QaArchitectureTest` du socle.
+suivent le modèle ci-dessus. Pour contrôler ces conventions sans navigateur, exécuter
+
+```bash
+mvn test -Dtest=ConsumerArchitectureTest,QaArchitectureTest -Dmaven.test.failure.ignore=false
+```
 
 ## Lire un parcours dans le rapport Serenity
 
 Le modèle [FormReportTest](src/test/java/com/example/validation/reporting/FormReportTest.java)
+lit l’utilisateur et l’option dans [FormReportTest.csv](src/test/resources/FormReportTest.csv).
+Le gestionnaire est déclaré une seule fois dans la classe de test. L’index 0 accède à la
+première ligne après les en-têtes. Les itérations automatiques sont différées. Le test
 conserve les valeurs dans des variables locales, visibles au débogueur. Il passe les arguments
 à [FormSteps](src/test/java/com/example/validation/steps/FormSteps.java), qui orchestre les
 opérations de [FormPage](src/test/java/com/example/validation/pages/FormPage.java).
@@ -73,8 +79,6 @@ git checkout feature/package-by-feature
 ```
 
 Le build se fait en **Java 17** (cf. « Lancer les tests », §1).
-
-En CI, ces artefacts viennent d'Artifactory (cf. `distributionManagement` du parent).
 
 ## Lancer les tests
 
@@ -130,17 +134,8 @@ mvn test -Dtest=ImplicitWaitDefaultTest
 mvn test -Dtest='ProfileMediumConfiguredTest#L4_medium_high' -Dqa.sync.timeout.medium=25s
 ```
 
-### 5. Intégration continue (Jenkins)
+### 5. Servir les fixtures en HTTP local
 
-Le [Jenkinsfile](Jenkinsfile) et le [guide CI](ci/README.md) décrivent la validation des deux
-dépôts, la couverture JaCoCo et les contrôles SonarQube. Pour rejouer la partie Maven et
-Chrome en local, placer les deux dépôts côte à côte puis lancer depuis `qa-test` :
-
-```bash
-python3 ci/pipeline.py build
-```
-
-La commande lance un serveur HTTP temporaire limité aux fixtures. Hors script,
 `Fixtures.url` garde le mode `file:///` par défaut. Si le navigateur interdit les fichiers
 locaux, lancer dans un terminal dédié :
 
@@ -155,7 +150,7 @@ sur le site de démonstration dépendent toujours de sa disponibilité.
 ### 6. Soft-assert : T17 et T82, lancés à la main
 
 T17 et T82 (`src/test/java/com/example/validation/websync/assertion/AssertionSoftTest.java`) sont **rouges à dessein** :
-`@Disabled`, hors campagne et hors CI. On les lance par l'exécution `soft` du pom, qui porte leurs clés
+`@Disabled`, hors campagne. On les lance par l'exécution `soft` du pom, qui porte leurs clés
 (`qa.assertions.soft=true`, SHORT à 1 s), et **pas** par `-Dtest` (qui désactive le profil `campagne`, donc ces
 clés). Une commande par navigateur :
 
@@ -178,7 +173,7 @@ mvn clean test-compile surefire:test@soft serenity:aggregate -Djunit.jupiter.con
 - `BUILD SUCCESS` est normal : `maven.test.failure.ignore=true` (pom) ; le test, lui, est **FAILED** à dessein.
 
 > **Un échec ne stoppe pas la campagne** : `maven.test.failure.ignore=true` est une propriété du pom
-> (toutes exécutions) → 100 % des résultats à chaque passe. Pour un build rouge au 1ᵉʳ échec (CI) :
+> (toutes exécutions) → 100 % des résultats à chaque passe. Pour faire échouer le build en cas de test en échec, ajouter
 > `-Dmaven.test.failure.ignore=false`.
 
 > **Garde-fou = annotation `@Disabled`** : les tests qui échouent à dessein (démo capture KO, spike DOM

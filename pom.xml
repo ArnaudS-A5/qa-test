@@ -27,7 +27,7 @@
         <groupId>com.example.qa</groupId>
         <artifactId>qa-parent</artifactId>
         <version>1.0.0-SNAPSHOT</version>
-        <!-- Résolution depuis le dépôt (Artifactory en CI ; ~/.m2 en local),
+        <!-- Résolution depuis le dépôt (~/.m2 en local ou Artifactory),
              pas depuis le système de fichiers. -->
         <relativePath/>
     </parent>

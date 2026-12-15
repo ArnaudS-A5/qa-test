@@ -8,7 +8,7 @@ mécanismes d'attente/horloge, puis **(2) sites réels** pour la navigation réa
 (§5). Document **autoportant**.
 
 > Ce projet est aussi un **harnais de non-régression** pérenne : on **ne supprime aucun test existant**.
-> Il revalide le socle à chaque modification, en particulier en **intégration / livraison continue (CI/CD)**.
+> Il revalide le socle à chaque modification.
 
 ## 1. Contexte — c'est quoi le socle (`qa-socle`) ?
 
@@ -83,7 +83,7 @@ Le base package `com.example.qa` est un **placeholder assumé** — tu le laisse
 ### Prérequis (fait côté socle — PAS depuis `qa-test`)
 
 `./mvnw clean install` est lancé **dans le dépôt du socle** → `qa-parent` + `qa-socle` `1.0.0-SNAPSHOT`
-dans le `~/.m2`. **Rien à installer depuis `qa-test`.** *(En CI : Artifactory.)*
+dans le `~/.m2`. **Rien à installer depuis `qa-test`.**
 
 ### Dans `qa-test`
 
@@ -283,7 +283,7 @@ socle), pas à corriger en douce côté test.
   toggle d'implicit wait est en cause → L6/T14).
 - Le nom de méthode du socle **est** celui de Serenity/Selenium appelé (`isVisible`, pas `isDisplayed`).
 - Artefacts `KO__` créés **uniquement** pour un test **KO** ; délimiteur `__` (double) volontaire.
-- `{ENV}` = clé `environment`. **On ne supprime aucun test existant** (harnais CI/CD).
+- `{ENV}` = clé `environment`. **On ne supprime aucun test existant**.
 - Bornes : jouer sur `?delay=` des fixtures (timeout ± 5 s) avec des timeouts **réalistes** : défauts du
   socle **et** clés distinctes du défaut. Jamais de valeur abaissée « pour aller vite » dans un test aux
   limites ; la vitesse vient du parallélisme (`forkCount`).
